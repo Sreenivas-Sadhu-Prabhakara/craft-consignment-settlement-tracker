@@ -99,3 +99,11 @@ body.sheet .legend { font-size: .8rem; color: var(--ink-3); max-width: 90ch; }
   body.sheet .tablewrap { overflow: visible; }
 }
 .note a, .hint a, .prose a { text-decoration: underline; text-underline-offset: 3px; }
+/* the shared --warn is too light for small text on a tinted chip; text only, the marks keep the true colour */
+:root { --warn-text: color-mix(in srgb, var(--warn) 78%, var(--ink)); }
+.chip.amber, ul.findings li strong { color: var(--warn-text); }
+:root { --ok-text: color-mix(in srgb, var(--ok) 78%, var(--ink)); --bad-text: color-mix(in srgb, var(--bad) 85%, var(--ink)); }
+.chip.green { color: var(--ok-text); }
+.chip.red { color: var(--bad-text); }
+.flash[data-level="ok"] { color: var(--ok-text); }
+.flash[data-level="bad"], .neg { color: var(--bad-text); }
