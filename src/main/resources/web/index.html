@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Craft Consignment Settlement Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Consignment Tracker <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Craft · consignment · Philippines</p>
+    <h1>Craft consignment settlement tracker</h1>
+    <p class="lede">Track what you placed at each Go Lokal! store and OTOP hub, record what each one sold, returned and paid, and get a settlement statement per store that shows what it still owes and what it still holds.</p>
+    <div class="who">
+      <span class="pill">Crafters supplying consignment outlets</span>
+      <span class="pill reg">Tax Code 106(B)(3) 60-day rule · RA 11976 invoices · BIR Form 2307</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+    <p class="hint">Data file: <span id="data-file" class="mono"></span></p>
+  </section>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="tab-record" aria-controls="p-record" aria-selected="true">Record</button>
+    <button type="button" role="tab" id="tab-stock" aria-controls="p-stock" aria-selected="false" tabindex="-1">Stock &amp; aging</button>
+    <button type="button" role="tab" id="tab-settle" aria-controls="p-settle" aria-selected="false" tabindex="-1">Settlements</button>
+    <button type="button" role="tab" id="tab-setup" aria-controls="p-setup" aria-selected="false" tabindex="-1">Setup</button>
+  </div>
+
+  <!-- ===================== Record ===================== -->
+  <section class="panel" id="p-record" role="tabpanel" aria-labelledby="tab-record">
+    <h2>Record what happened</h2>
+    <p class="hint" id="need-setup" hidden>Add at least one outlet and one SKU in Setup first.</p>
+    <div class="correcting" id="correcting" hidden>
+      <span id="correcting-text"></span>
+      <button class="btn ghost" type="button" id="cancel-correct">Cancel correction</button>
+    </div>
+    <form id="entry-form" class="grid3" novalidate>
+      <div class="field"><label for="f-type">What happened</label>
+        <select id="f-type" name="type">
+          <option value="DELIVER">Delivered to outlet</option>
+          <option value="SALE">Sold by outlet</option>
+          <option value="RETURN">Returned to you</option>
+          <option value="LOSS">Lost or damaged at outlet</option>
+          <option value="COUNT">Stock count at outlet</option>
+          <option value="REPORT">Outlet sales report received</option>
+          <option value="PAYMENT">Payment from outlet</option>
+        </select></div>
+      <div class="field"><label for="f-date" id="f-date-label">Date it happened</label><input id="f-date" name="date" type="date" required></div>
+      <div class="field"><label for="f-outlet">Outlet</label><select id="f-outlet" name="outlet"><option value="">Choose an outlet</option></select></div>
+      <div class="field" data-for="DELIVER SALE RETURN LOSS COUNT"><label for="f-sku">SKU</label><select id="f-sku" name="sku"><option value="">Choose a SKU</option></select></div>
+      <div class="field" data-for="DELIVER SALE RETURN LOSS COUNT"><label for="f-qty" id="f-qty-label">Pieces</label><input type="text" inputmode="numeric" id="f-qty" name="qty" autocomplete="off"></div>
+      <div class="field" data-for="SALE"><label for="f-gross">Gross sales, PHP <span class="hint">blank = pieces × SRP</span></label><input type="text" inputmode="decimal" id="f-gross" autocomplete="off"></div>
+      <div class="field" data-for="SALE"><label for="f-rate">Commission % <span class="hint" id="rate-hint">blank = the outlet's rate</span></label><input type="text" inputmode="decimal" id="f-rate" autocomplete="off"></div>
+      <div class="field" data-for="SALE LOSS"><label for="f-cost">Your cost per piece, PHP <span class="hint" id="cost-hint">blank = the SKU's cost</span></label><input type="text" inputmode="decimal" id="f-cost" autocomplete="off"></div>
+      <div class="field" data-for="LOSS"><label for="f-charge">Charged to the outlet, PHP <span class="hint">blank = not charged, you bear it</span></label><input type="text" inputmode="decimal" id="f-charge" autocomplete="off"></div>
+      <div class="field" data-for="PAYMENT"><label for="f-cash">Cash received, PHP</label><input type="text" inputmode="decimal" id="f-cash" autocomplete="off"></div>
+      <div class="field" data-for="PAYMENT"><label for="f-cwt">Withholding tax kept by the outlet, PHP <span class="hint">per its BIR Form 2307</span></label><input type="text" inputmode="decimal" id="f-cwt" autocomplete="off"></div>
+      <div class="field"><label for="f-ref">Reference <span class="hint">delivery receipt, report or payment no.</span></label><input type="text" id="f-ref" autocomplete="off"></div>
+      <div class="field"><label for="f-note" id="f-note-label">Note</label><input type="text" id="f-note" autocomplete="off"></div>
+      <div class="btnrow"><button class="btn primary" type="submit" id="entry-save">Record</button></div>
+    </form>
+    <p class="hint" id="type-hint"></p>
+
+    <h2>Movement log</h2>
+    <p class="hint">Entries are never edited or deleted. <strong>Correct</strong> records a new entry that replaces the old one; <strong>Void</strong> cancels it. Both stay in the log. Recorded = when you typed it in; Date = when it happened.</p>
+    <div class="field narrow"><label for="log-outlet">Show outlet</label><select id="log-outlet"><option value="">All outlets</option></select></div>
+    <div class="tablewrap" tabindex="0"><table class="board stack" id="log"></table></div>
+  </section>
+
+  <!-- ===================== Stock & aging ===================== -->
+  <section class="panel" id="p-stock" role="tabpanel" aria-labelledby="tab-stock" hidden>
+    <h2>Stock at each outlet</h2>
+    <p class="hint">Worked out from the log: delivered minus sold, returned and lost. A count does not change it; it shows the difference so you can settle it with the outlet.</p>
+    <div class="tablewrap" tabindex="0"><table class="board stack" id="stock"></table></div>
+
+    <h2>60-day deemed-sale check, today</h2>
+    <p class="note" id="vat-note"></p>
+    <p class="hint" id="deemed-source"></p>
+    <p class="hint">Each delivery is aged from its own date. <strong>Left, oldest sold first</strong> is the estimate. <strong>Left, worst case</strong> assumes the outlet sold its newest pieces first, so older pieces may still be there.</p>
+    <div class="tablewrap" tabindex="0"><table class="board stack" id="aging"></table></div>
+  </section>
+
+  <!-- ===================== Settlements ===================== -->
+  <section class="panel" id="p-settle" role="tabpanel" aria-labelledby="tab-settle" hidden>
+    <h2>Reconcile across outlets</h2>
+    <form id="period-form" class="grid3">
+      <div class="field"><label for="p-from">First day</label><input id="p-from" type="date" required></div>
+      <div class="field"><label for="p-to">Last day</label><input id="p-to" type="date" required></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Reconcile</button></div>
+    </form>
+    <p class="hint">Owed = gross − commission + lost pieces charged. Paid = cash + withholding tax kept (needs the outlet's BIR Form 2307). Balance is as of the last day and includes what was owed before the period. Margin = owed for the period − your cost of the pieces sold and lost; it is shown only when every line has a cost. The margin stays on this screen. It does not go on the store's statement.</p>
+    <div class="tablewrap" tabindex="0"><table class="board stack" id="recon"></table></div>
+    <div id="recon-warnings"></div>
+    <p class="note" id="not-invoice"></p>
+  </section>
+
+  <!-- ===================== Setup ===================== -->
+  <section class="panel" id="p-setup" role="tabpanel" aria-labelledby="tab-setup" hidden>
+    <h2>Your business</h2>
+    <form id="settings-form" class="grid3">
+      <div class="field"><label for="s-name">Business name <span class="hint">printed on statements</span></label><input type="text" id="s-name" autocomplete="organization"></div>
+      <div class="field"><label for="s-vat">VAT status</label>
+        <select id="s-vat"><option value="UNSET">Not set</option><option value="VAT">VAT-registered</option><option value="NON_VAT">Not VAT-registered</option></select></div>
+      <div class="field"><label for="s-size">Taxpayer size <span class="hint">RA 11976, by yearly gross sales</span></label>
+        <select id="s-size"><option value="UNSET">Not set</option><option value="MICRO">Micro (below PHP 3M)</option><option value="SMALL">Small (PHP 3M to below 20M)</option><option value="MEDIUM">Medium (PHP 20M to below 1B)</option><option value="LARGE">Large (PHP 1B and up)</option></select></div>
+      <div class="field"><label for="s-days">Deemed-sale period, days <span class="hint">Tax Code 106(B)(3): 60</span></label><input type="text" inputmode="numeric" id="s-days"></div>
+      <div class="field"><label for="s-warn">Warn this many days before <span class="hint">the tool's own default: 15</span></label><input type="text" inputmode="numeric" id="s-warn"></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save</button></div>
+    </form>
+
+    <h2>Outlets</h2>
+    <p class="hint" id="terms-note"></p>
+    <div class="tablewrap" tabindex="0"><table class="board stack" id="outlets"></table></div>
+    <h3 id="outlet-form-title">Add an outlet</h3>
+    <form id="outlet-form" class="grid3">
+      <input type="hidden" id="o-id">
+      <div class="field"><label for="o-name">Outlet name</label><input type="text" id="o-name" placeholder="e.g. the store and branch" autocomplete="off"></div>
+      <div class="field"><label for="o-kind">Kind</label>
+        <select id="o-kind"><option value="GO_LOKAL">DTI Go Lokal! store</option><option value="OTOP_HUB">OTOP hub</option><option value="OTHER">Other consignment outlet</option></select></div>
+      <div class="field"><label for="o-rate">Commission % <span class="hint">from your agreement with this outlet</span></label><input type="text" inputmode="decimal" id="o-rate" autocomplete="off"></div>
+      <div class="field wide"><label for="o-notes">Notes <span class="hint">payout terms, contact, agreement date</span></label><input type="text" id="o-notes" autocomplete="off"></div>
+      <p class="hint wide" id="o-rate-effect" hidden></p>
+      <div class="btnrow"><button class="btn primary" type="submit" id="o-save">Add outlet</button><button class="btn ghost" type="button" id="o-cancel" hidden>Cancel</button></div>
+    </form>
+
+    <h2>SKUs</h2>
+    <div class="tablewrap" tabindex="0"><table class="board stack" id="skus"></table></div>
+    <h3 id="sku-form-title">Add a SKU</h3>
+    <form id="sku-form" class="grid3">
+      <input type="hidden" id="k-id">
+      <div class="field"><label for="k-code">SKU code</label><input type="text" id="k-code" autocomplete="off"></div>
+      <div class="field"><label for="k-name">Product name</label><input type="text" id="k-name" autocomplete="off"></div>
+      <div class="field"><label for="k-srp">Retail price per piece, PHP</label><input type="text" inputmode="decimal" id="k-srp" autocomplete="off"></div>
+      <div class="field"><label for="k-cost">Your cost per piece, PHP <span class="hint">optional; no cost = no margin</span></label><input type="text" inputmode="decimal" id="k-cost" autocomplete="off"></div>
+      <p class="hint wide" id="k-cost-effect" hidden></p>
+      <div class="btnrow"><button class="btn primary" type="submit" id="k-save">Add SKU</button><button class="btn ghost" type="button" id="k-cancel" hidden>Cancel</button></div>
+    </form>
+  </section>
+
+  <div class="note">
+    <p>A record-keeping aid, not tax advice. It does not issue Invoices, does not file anything, and did not check Go Lokal! or OTOP hub terms: commission rates are what you type from your agreements. Related Open MSME tools: <a href="https://sreenivas-sadhu-prabhakara.github.io/living-wage-craft-pricing-calculator/">Living-Wage Craft Pricing Calculator</a> and <a href="https://sreenivas-sadhu-prabhakara.github.io/wholesale-linesheet-generator/">Wholesale Linesheet Generator</a>.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Nothing leaves this machine</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

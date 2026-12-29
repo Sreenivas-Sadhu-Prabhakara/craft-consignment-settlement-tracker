@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Craft Consignment Settlement Tracker · Open MSME</title>
+<meta name="description" content="A free, local tool for Philippine crafters who consign goods to Go Lokal! stores and OTOP hubs. It tracks SKUs placed per outlet, records sales, returns and payments, and reconciles settlements and margins across outlets with a statement for each store.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Consignment Tracker <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Craft · consignment · Philippines</p>
+    <h1>Craft consignment settlement tracker</h1>
+    <p class="lede">Once your products are in a DTI Go Lokal! store or an OTOP hub, they sit on consignment in several outlets at once. Each outlet sells some, returns some, loses a few, and pays on its own schedule, often net of commission and withholding tax. This tool keeps one log of all of it and works out, per outlet, what was sold, what is owed, what is still on the shelf and how long it has been there.</p>
+    <div class="who">
+      <span class="pill">Crafters supplying consignment outlets</span>
+      <span class="pill reg">Tax Code 106(B)(3) · RA 11976 · BIR Form 2307</span>
+      <span class="pill">One jar, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>You set up your <strong>outlets</strong> (each with the commission rate from your agreement) and your <strong>SKUs</strong> (each with its retail price and, if you know it, your cost per piece). From then on you record what happens, in one append-only log: deliveries, sales the outlet reports, returns to you, pieces lost or damaged at the outlet, stock counts, the date each sales report covers up to, and payments.</p>
+    <div class="featgrid">
+      <div class="feat"><h3>Stock per outlet</h3><p>Delivered minus sold, returned and lost, for every SKU at every outlet, worked out from the log each time. A sale or return bigger than the stock the outlet holds on that date is refused.</p></div>
+      <div class="feat"><h3>Settlement per store</h3><p>A printable statement for one outlet and period: sales with commission per line, lost pieces charged, the balance owed before the period, cash received, withholding tax kept, and the balance still owed.</p></div>
+      <div class="feat"><h3>Reconcile across outlets</h3><p>One table of every outlet for the same period: pieces sold, gross, commission, owed, paid, balance and your margin. The margin is shown only when every line has a cost.</p></div>
+      <div class="feat"><h3>60-day aging</h3><p>Every delivery is aged from its own date against the deemed-sale period, with an estimate (oldest pieces sold first) and a worst case (newest sold first).</p></div>
+    </div>
+
+    <h2>Who it's for</h2>
+    <p>Philippine crafters (weavers, basket makers, potters, woodcarvers, makers of food gifts) who supply Go Lokal! stores, OTOP hubs, museum shops and other consignment outlets, and who keep the arithmetic in a notebook or a spreadsheet today.</p>
+
+    <h2>How it keeps the figures honest</h2>
+    <ul>
+      <li><strong>Nothing is edited or deleted.</strong> A mistake is fixed by <em>Correct</em>, which records a new entry replacing the old one, or <em>Void</em>. Both keep the original in the log, struck through and marked. Every entry has two dates: when it happened (yours to set) and when it was recorded (the tool's clock).</li>
+      <li><strong>Order of typing never matters.</strong> The log is replayed in the order things happened. A sale typed in a month late, or corrected weeks later, gives the same stock and the same statement as if it had been typed on the day.</li>
+      <li><strong>Old sales keep their figures.</strong> The gross, commission rate and your cost are copied into each sale when it is recorded. If an outlet's rate changes on renewal, earlier sales stay at the old rate. The edit form lists them by entry number before you save.</li>
+      <li><strong>A statement says what it does not know.</strong> If no sales report from the outlet is recorded, or the last one ends before the period does, the statement says so at the top. "No sale recorded" is never presented as "nothing sold".</li>
+      <li><strong>Amounts are exact.</strong> Pesos are kept as whole centavos. A comma is accepted only between groups of digits (1,250.50 or 1,00,000); "80,50" is refused, not read as 8,050.</li>
+      <li><strong>Look-alike names are refused.</strong> "Go Lokal! SM North" and "golokal sm-north" are treated as the same outlet, so a typo cannot split one outlet's stock into two.</li>
+    </ul>
+
+    <h2>The rules it uses</h2>
+    <h3>Consigned goods count as sold after 60 days (VAT)</h3>
+    <p>Under <strong>Section 106(B)(3) of the National Internal Revenue Code</strong> (RA 8424), goods consigned and not sold within 60 days from the date they were consigned are treated as sold, for a VAT-registered seller. The 1997 text was read. No later change to this line was found, but a current consolidated copy was not read. The tool ages each delivery from its own date: the <em>deemed-sale day</em> is the delivery date plus 60 days. From 15 days before that day (the tool's own default, which you can change) the batch is flagged <em>near</em>, and after it <em>past</em>. If your VAT status is not set, the flags are shown as if you are VAT-registered. If you are not VAT-registered, the table is for information only. How the days are counted for your case is a question for your accountant.</p>
+    <h3>The Invoice, not this statement, supports a sale</h3>
+    <p>Under the <strong>Ease of Paying Taxes Act (RA 11976)</strong>, the Invoice is the document that supports a sale; an Official Receipt no longer does. The settlement statement is a reconciliation between you and the outlet. It says on its face that it is not an Invoice, not an Official Receipt and not a BIR electronic invoice. Who invoices the buyer, and on what amount, depends on your consignment agreement, and this tool does not decide it.</p>
+    <h3>Withholding tax kept by the outlet</h3>
+    <p>When an outlet withholds creditable tax from what it pays you, it should give you <strong>BIR Form 2307</strong> (Certificate of Creditable Tax Withheld at Source). The statement lists it as <em>Less: Creditable Withholding Tax</em>, one of the labels allowed by <strong>RMC 112-2026</strong>. It is listed below the total and counts towards what was paid. It never reduces gross sales.</p>
+    <h3>Commission and payout terms</h3>
+    <p>No commission rate or payout period is built in. DTI Go Lokal! and OTOP hub terms were not checked. Every rate is the one you type from your own agreement.</p>
+
+    <h2>Worked example (made up)</h2>
+    <p>These figures are invented to show the arithmetic. They are not real Go Lokal! terms or prices.</p>
+    <p>A maker leaves 10 abaca totes (BAG-01, retail ₱1,250.00, cost ₱480.00) and 20 banig placemats (MAT-02, retail ₱349.75, no cost entered) at one outlet on 1 October, at 22.5% commission. On 20 October the outlet reports 3 totes and 7 placemats sold. Its report covers sales up to 31 October. On 5 November it pays ₱4,000.00 in cash and gives a Form 2307 for ₱48.04 withheld.</p>
+    <pre tabindex="0">October statement
+  BAG-01  3 x 1,250.00 = 3,750.00   22.5% =   843.75   due 2,906.25
+  MAT-02  7 x   349.75 = 2,448.25   22.5% =   550.86   due 1,897.39
+                         --------            --------       --------
+  Gross sales            6,198.25   commission 1,394.61     4,803.64
+  Balance the outlet owes, as of 31 October                 4,803.64
+
+November statement
+  Balance owed before 1 November                            4,803.64
+  Less: cash received                                      -4,000.00
+  Less: Creditable Withholding Tax (BIR Form 2307)            -48.04
+  Balance the outlet owes, as of 30 November                  755.60
+
+Stock still at the outlet: BAG-01 7, MAT-02 13
+Deemed-sale day for both deliveries: 30 November (1 October + 60 days)</pre>
+    <p>550.86 is 2,448.25 × 22.5% = 550.85625, rounded half up to the centavo. Commission is rounded on each line, and totals are sums of the rounded lines. The November statement also warns that the outlet's last report ends on 31 October, so November's sales are not reported yet. The reconcile screen shows no margin for October, because MAT-02 has no cost and a margin without it would be overstated.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One jar, nothing outside the JDK: no Spring, no runtime dependencies. With Java 21 or later and Maven:</p>
+    <pre tabindex="0">git clone https://github.com/Sreenivas-Sadhu-Prabhakara/craft-consignment-settlement-tracker
+cd craft-consignment-settlement-tracker
+mvn -q package
+java -jar target/craft-consignment-settlement-tracker.jar
+
+# choose a different port or data file
+java -jar target/craft-consignment-settlement-tracker.jar -addr 127.0.0.1:8137 -data ~/consignment.json
+
+# run the tests
+mvn -q test</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It listens only on the loopback address, so it cannot be reached from your network unless you change <code>-addr</code>.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>, shown on the page. Writes are atomic, with owner-only permissions. An empty, cut-off or inconsistent file is refused at start-up rather than opened as empty. The tool makes no outbound network call of any kind. It runs on one computer: there is no sync between devices. Back up by copying the file.</p>
+
+    <h2>Scope and accuracy</h2>
+    <div class="note">
+      <p>A record-keeping aid, not tax advice and not an accounting system. It does not issue Invoices or credit memos, does not file returns, does not compute VAT or percentage tax, does not track payout due dates, and does not import outlets' sales files. It knows only what you typed in. Sales an outlet has not reported are not on any statement, which is why each statement shows the date the last report covers.</p>
+      <p>Batch aging assumes the oldest pieces left first. You cannot name which delivery a sale came from, so the worst case is shown beside the estimate. The 60-day rule was read from the 1997 Tax Code text. Confirm it, and your VAT status, with your accountant.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
