@@ -202,12 +202,16 @@
     };
     if (!body.outlet) { fail(new Error("Choose the outlet.")); return; }
     if (byId("f-sku").offsetParent !== null && !body.sku) { fail(new Error("Choose the SKU.")); return; }
+    // a double click or double tap must not record the same sale or payment twice
+    var save = byId("entry-save");
+    if (save.disabled) return;
+    save.disabled = true;
     api("POST", "/api/entry", body).then(function (s) {
       ["f-qty", "f-gross", "f-rate", "f-cost", "f-charge", "f-cash", "f-cwt", "f-ref", "f-note"].forEach(function (i) { byId(i).value = ""; });
       stopCorrect();
       draw(s);
       flash("Recorded " + s.recorded + ".", "ok");
-    }).catch(fail);
+    }).catch(fail).then(function () { save.disabled = false; });
   });
 
   function voidEntry(e) {

@@ -88,4 +88,20 @@ class StoreTest {
         assertEquals(2, (int) s.read(b -> b.entries().size()));
         assertEquals(before, Files.readString(f));
     }
+
+    @Test
+    void aHandEditedFigureTheToolCannotWorkWithIsRefusedAtStartUp() throws IOException {
+        Path f = dir.resolve("data.json");
+        seed(Store.open(f));
+        String good = Files.readString(f);
+        for (String bad : new String[] {good.replace("\"amount\": 449750", "\"amount\": -449750"),
+                good.replace("\"rateBp\": 2500", "\"rateBp\": 99999"),
+                good.replaceFirst("\"recorded\": \"[^\"]*\"", "\"recorded\": \"yesterday\""),
+                good.replace("\"amount\": 449750", "\"amount\": 999999999999999999")}) {
+            assertFalse(bad.equals(good), "the edit applied");
+            Files.writeString(f, bad);
+            IOException e = assertThrows(IOException.class, () -> Store.open(f));
+            assertTrue(e.getMessage().contains("could not be read"), e.getMessage());
+        }
+    }
 }

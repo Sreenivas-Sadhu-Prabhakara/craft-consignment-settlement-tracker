@@ -178,6 +178,7 @@ public final class Book {
             e = new Entry(seq, d.type(), now.toString(), d.date(), o.id(), s == null ? "" : s.id(), qty, amount, cwt, rate,
                     cost, trim(d.ref()), note, d.replaces());
         }
+        checkFigures(e, "this entry");
         List<Entry> candidate = new ArrayList<>(entries);
         candidate.add(e);
         Ledger.replay(candidate, null, this::describe);
@@ -196,7 +197,31 @@ public final class Book {
 
     /** Loads a saved entry as it is; the caller replays the whole log afterwards. */
     public void restore(Entry e) {
+        checkFigures(e, "entry #" + e.seq());
         entries.add(e);
+    }
+
+    /**
+     * Refuses an entry whose figures the statements cannot be worked out from, before it reaches the log
+     * or when a saved file is read back. Otherwise it would be saved and then break every page that reads it.
+     */
+    static void checkFigures(Entry e, String which) {
+        if (e.qty() < 0 || e.amount() < 0 || e.cwt() < 0 || e.rateBp() < 0 || e.rateBp() > 10000
+                || (e.unitCost() != null && e.unitCost() < 0)) {
+            throw new IllegalArgumentException(which + " holds a negative figure or a commission above 100%");
+        }
+        try {
+            Instant.parse(e.recorded());
+            Money.commission(e.amount(), e.rateBp());
+            Math.addExact(e.amount(), e.cwt());
+            if (e.unitCost() != null) {
+                Math.multiplyExact(e.unitCost(), (long) e.qty());
+            }
+        } catch (ArithmeticException x) {
+            throw new IllegalArgumentException(which + ": the amount is too large to work with. Check it for extra digits");
+        } catch (java.time.format.DateTimeParseException x) {
+            throw new IllegalArgumentException(which + ": its recording time '" + e.recorded() + "' is not a time");
+        }
     }
 
     public void restoreOutlet(Outlet o) {

@@ -151,4 +151,23 @@ class StatementTest {
         assertFalse(html.contains("<script>x"));
         assertTrue(html.contains("&lt;script&gt;x"));
     }
+
+    @Test
+    void aVoidOrCorrectionTypedAfterThePeriodIsFlagged() {
+        java.time.Instant inOctober = java.time.Instant.parse("2026-10-25T02:00:00Z");
+        LocalDate octToday = LocalDate.of(2026, 10, 25);
+        for (boolean asVoid : new boolean[] {true, false}) {
+            Book b = Fixtures.book();
+            b.record(new Book.Draft(Entry.Type.DELIVER, LocalDate.parse("2026-10-01"), "O1", "S1", "5", "", "", "", "", "", "", 0), inOctober, octToday);
+            b.record(new Book.Draft(Entry.Type.SALE, LocalDate.parse("2026-10-20"), "O1", "S1", "2", "", "", "", "", "", "", 0), inOctober, octToday);
+            assertTrue(of(b, "2026-10-01", "2026-10-31").warnings.stream().noneMatch(w -> w.contains("recorded after")), "all typed on time");
+            // in December the October sale is voided, or corrected to a November date: October's figures change
+            b.record(asVoid ? new Book.Draft(Entry.Type.VOID, TODAY, "", "", "", "", "", "", "", "", "typed twice", 2)
+                    : new Book.Draft(Entry.Type.SALE, LocalDate.parse("2026-11-02"), "O1", "S1", "2", "", "", "", "", "", "sold in November", 2), NOW, TODAY);
+            Statement oct = of(b, "2026-10-01", "2026-10-31");
+            assertEquals(0, oct.gross);
+            assertTrue(oct.warnings.stream().anyMatch(w -> w.contains("1 entry for this period were recorded after 2026-10-31")),
+                    (asVoid ? "void: " : "correction: ") + oct.warnings);
+        }
+    }
 }

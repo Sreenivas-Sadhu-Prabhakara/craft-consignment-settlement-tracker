@@ -88,9 +88,6 @@ public final class Statement {
                 continue;
             }
             boolean before = e.date().isBefore(from);
-            if (!before && java.time.Instant.parse(e.recorded()).atZone(zone).toLocalDate().isAfter(to)) {
-                lateRecorded++;
-            }
             switch (e.type()) {
                 case SALE -> {
                     long c = Money.commission(e.amount(), e.rateBp());
@@ -146,6 +143,17 @@ public final class Statement {
                 }
             }
         }
+        // Typed after the period and changing it: an entry dated in it, or a void or correction of one
+        // (a void, or a correction moved to another date, is not itself dated in the period).
+        for (Entry e : book.entries()) {
+            if (!java.time.Instant.parse(e.recorded()).atZone(zone).toLocalDate().isAfter(to)) {
+                continue;
+            }
+            boolean counts = e.type() != Entry.Type.VOID && atEnd.replacedBy(e.seq()) == null && inPeriod(e, o, from, to);
+            if (counts || (e.replaces() != 0 && inPeriod(book.entry(e.replaces()), o, from, to))) {
+                lateRecorded++;
+            }
+        }
         // The latest report, even one dated after the period: it still covers the period.
         for (Entry e : book.ledger(null).effective()) {
             if (e.outlet().equals(o.id()) && e.type() == Entry.Type.REPORT
@@ -182,5 +190,9 @@ public final class Statement {
             }
         }
         return s;
+    }
+
+    private static boolean inPeriod(Entry e, Outlet o, LocalDate from, LocalDate to) {
+        return e.outlet().equals(o.id()) && !e.date().isBefore(from) && !e.date().isAfter(to);
     }
 }

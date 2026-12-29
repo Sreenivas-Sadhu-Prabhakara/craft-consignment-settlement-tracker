@@ -126,4 +126,28 @@ class ServerTest {
         assertTrue(r.body().contains("\"warnBeforeDays\":10"), r.body());
         assertEquals(400, post("/api/settings", "{\"vat\":\"VAT\",\"size\":\"MICRO\",\"deemedSaleDays\":\"60\",\"warnBeforeDays\":\"60\"}").statusCode());
     }
+
+    @Test
+    void aSaleTooLargeToWorkOutIsRefusedAndNotSaved() throws Exception {
+        // a barcode pasted into the retail price, then 10 pieces sold: the commission does not fit in a long
+        assertEquals(200, post("/api/outlet", "{\"name\":\"Go Lokal! Test\",\"kind\":\"GO_LOKAL\",\"rate\":\"22.5\"}").statusCode());
+        assertEquals(200, post("/api/sku", "{\"code\":\"BAG-01\",\"srp\":\"4800016123456\"}").statusCode());
+        assertEquals(200, post("/api/entry", "{\"type\":\"DELIVER\",\"date\":\"2026-12-01\",\"outlet\":\"O1\",\"sku\":\"S1\",\"qty\":\"20\"}").statusCode());
+        HttpResponse<String> big = post("/api/entry", "{\"type\":\"SALE\",\"date\":\"2026-12-02\",\"outlet\":\"O1\",\"sku\":\"S1\",\"qty\":\"10\"}");
+        assertEquals(400, big.statusCode(), big.body());
+        assertTrue(big.body().contains("too large"), big.body());
+        HttpResponse<String> state = call("GET", "/api/state", null);
+        assertEquals(200, state.statusCode(), "the tool still opens: " + state.body());
+        assertFalse(state.body().contains("\"type\":\"SALE\""), "the refused sale was not saved");
+    }
+
+    @Test
+    void theRecordButtonIsLockedWhileASaveIsInFlight() throws Exception {
+        // tripwire for a double click recording one sale twice; the click itself was checked in a real browser
+        String js = call("GET", "/assets/app.js", null).body();
+        int lock = js.indexOf("save.disabled = true;");
+        int post = js.indexOf("api(\"POST\", \"/api/entry\", body)");
+        assertTrue(lock > 0 && post > lock, "the Record button is disabled before the entry is posted");
+        assertTrue(js.indexOf("save.disabled = false", post) > post, "and enabled again when the answer comes");
+    }
 }
